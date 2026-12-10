@@ -13,9 +13,22 @@ HERE = Path(__file__).parent
 
 def main():
     """Строит маршрут и сохраняет его в solution.csv."""
-    data = pd.read_csv(HERE / "data.csv")
+    try:
+        data = pd.read_csv(HERE / "data.csv")
+    except FileNotFoundError:
+        raise SystemExit("Файл data.csv не найден.") from None
+    except pd.errors.EmptyDataError:
+        raise SystemExit("Файл data.csv пуст.") from None
+
+    if data.empty:
+        raise SystemExit("В файле data.csv есть только заголовок. Добавьте строки данных.")
+
+    krasnoyarsk_rows = data.index[data["id"] == 3753]
+    if krasnoyarsk_rows.empty:
+        raise SystemExit("В файле data.csv нет строки Красноярска (id = 3753).")
+
+    start = int(krasnoyarsk_rows[0])
     points = list(zip(data["latitude_dd"], data["longitude_dd"]))
-    start = 3753
 
     route = nearest_neighbor(points, start)
     print(f"Метод ближайшего соседа, скор: {route_length(points, route) / 100:.4f}")
